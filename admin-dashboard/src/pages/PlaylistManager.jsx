@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import PlaylistForm from '../components/PlaylistForm';
-import { getPlaylists, getMedia } from '../services/api';
+import { getPlaylists, getMedia, deletePlaylist as apiDeletePlaylist } from '../services/api';
 
 const PlaylistManager = () => {
   const [playlists, setPlaylists] = useState([]);
@@ -8,14 +8,12 @@ const PlaylistManager = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   
-  // State to manage which playlist is being edited or if a new one is being created
   const [editingPlaylist, setEditingPlaylist] = useState(null);
 
   const fetchData = async () => {
     setLoading(true);
     setError(null);
     try {
-      // Fetch both playlists and available media in parallel
       const [playlistsData, mediaData] = await Promise.all([
         getPlaylists(),
         getMedia(),
@@ -34,12 +32,12 @@ const PlaylistManager = () => {
   }, []);
 
   const handleCreateNew = () => {
-    // Set up a new, empty playlist object to pass to the form
     setEditingPlaylist({
-      id: null, // No ID yet
+      id: null,
       name: 'New Playlist',
       items: [],
-      isActive: false,
+      is_enabled: true,
+      is_default: false,
     });
   };
 
@@ -52,10 +50,19 @@ const PlaylistManager = () => {
   };
 
   const handleSave = () => {
-    // In a real app, this would trigger the API call from PlaylistForm
-    // and then we'd refresh the list.
-    fetchData(); // Refresh the list of playlists
-    setEditingPlaylist(null); // Close the form
+    fetchData();
+    setEditingPlaylist(null);
+  };
+
+  const handleDelete = async (playlistId) => {
+    if (window.confirm("Are you sure you want to delete this playlist? This action cannot be undone.")) {
+      try {
+        await apiDeletePlaylist(playlistId);
+        fetchData(); // Refresh list after deletion
+      } catch (err) {
+        setError(`Failed to delete playlist: ${err.message}`);
+      }
+    }
   };
 
   if (loading) {
@@ -66,7 +73,6 @@ const PlaylistManager = () => {
     return <div className="page"><p className="error-message">{error}</p></div>;
   }
   
-  // If we are editing or creating a playlist, show the form
   if (editingPlaylist) {
     return (
       <PlaylistForm 
@@ -78,7 +84,6 @@ const PlaylistManager = () => {
     );
   }
 
-  // Otherwise, show the list of existing playlists
   return (
     <div className="page">
       <div className="page-header">
@@ -96,12 +101,13 @@ const PlaylistManager = () => {
               <li key={playlist.id} className="list-item">
                 <div className="list-item-main">
                   <strong>{playlist.name}</strong>
-                  {playlist.isActive && <span className="status-badge active">Active</span>}
+                  {playlist.is_enabled && <span className="status-badge active">Enabled</span>} 
+                  {playlist.is_default && <span className="status-badge default">Default</span>}
                   <span className="item-count">{playlist.items.length} items</span>
                 </div>
                 <div className="list-item-actions">
                   <button className="button-secondary" onClick={() => handleEdit(playlist)}>Edit</button>
-                  <button className="button-danger">Delete</button>
+                  <button className="button-danger" onClick={() => handleDelete(playlist.id)}>Delete</button>
                 </div>
               </li>
             ))}

@@ -25,14 +25,26 @@ _filename_ascii_strip_re = re.compile(r"[^A-Za-z0-9_.-]")
 def secure_filename(filename: str) -> str:
     """
     Sanitizes a filename to prevent directory traversal and other attacks.
-    - Replaces spaces with underscores.
+    - Replaces path separators and spaces with underscores.
     - Removes any characters that are not ASCII letters, numbers, underscore, dot, or hyphen.
+    - Ensures the resulting filename is not empty.
     """
     if not filename:
         return ""
     
+    # Replace any path separators with an underscore
+    filename = filename.replace("/", "_").replace("\\", "_")
+    # Replace spaces with underscores
     filename = filename.replace(" ", "_")
-    filename = str(_filename_ascii_strip_re.sub("", "_".join(filename.split()))).strip("._")
+    # Remove characters that are not alphanumeric, underscore, dot, or hyphen
+    filename = _filename_ascii_strip_re.sub("", filename)
+    # Remove leading/trailing dots or underscores that might have resulted from sanitization
+    filename = filename.strip("._")
+    
+    # Ensure filename is not empty after stripping, if so, return a default
+    if not filename:
+        return "untitled_file" # Providing a default safe filename
+    
     return filename
 
 # --- Password Hashing Functions ---

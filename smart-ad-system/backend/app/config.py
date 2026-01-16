@@ -23,13 +23,16 @@ class Settings(BaseSettings):
     JWT_EXPIRY_MINUTES: int = 60 * 24 # 1 day
     MAX_UPLOAD_SIZE_MB: int = 100 # Max file size for uploads
     DOWNLOADER_TIMEOUT_SECONDS: int = 60 # Timeout for fetching remote media
+    DB_ECHO: bool = False # Whether to echo SQL statements to console
 
     @property
     def CLIENT_ORIGINS_LIST(self) -> List[str]:
         return [origin.strip() for origin in self.CLIENT_ORIGINS.split(',')]
 
     # --- Static Settings ---
-    MEDIA_PATH: str = "backend/media"
+    # MEDIA_PATH is relative to the current working directory from which the application is launched.
+    # Ensure the launch script (e.g., start_backend.sh) sets the correct working directory.
+    MEDIA_PATH: str = "media"
     MEDIA_CHECK_INTERVAL: int = 3600  # 1 hour
 
     class Config:

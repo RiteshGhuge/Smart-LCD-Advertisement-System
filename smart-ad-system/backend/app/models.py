@@ -1,27 +1,3 @@
-from sqlalchemy import (
-    Column,
-    Integer,
-    String,
-    Float,
-    ForeignKey,
-    DateTime,
-    Boolean,
-    func
-)
-from sqlalchemy.orm import relationship
-from app.database import Base
-
-class AdminUser(Base):
-    """
-    ORM Model for an Administrator user.
-    These are the users who can log in to the admin dashboard.
-    """
-    __tablename__ = "admin_users"
-
-    id = Column(Integer, primary_key=True, index=True)
-    username = Column(String, unique=True, index=True, nullable=False)
-    password_hash = Column(String, nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 from sqlalchemy import (
     Column,
@@ -60,8 +36,7 @@ class Playlist(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     
     # --- Scheduling Fields ---
-    # `is_active` is deprecated in favor of this scheduling logic, but kept for now.
-    is_active = Column(Boolean, default=False, nullable=False) 
+ 
     
     start_time = Column(Time(timezone=True), nullable=True)
     end_time = Column(Time(timezone=True), nullable=True)

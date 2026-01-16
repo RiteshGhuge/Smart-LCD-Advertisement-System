@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
 import { savePlaylist } from '../services/api';
 
-import React, { useState } from 'react';
-import { savePlaylist } from '../services/api';
-
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 const PlaylistForm = ({ playlist: initialPlaylist, availableMedia, onSave, onCancel }) => {
@@ -148,7 +145,7 @@ const PlaylistForm = ({ playlist: initialPlaylist, availableMedia, onSave, onCan
                       <input type="time" id="end_time" name="end_time" value={playlist.end_time || ''} onChange={handlePlaylistInfoChange} />
                   </div>
                   <div className="form-group">
-                      <label htmlFor="priority">Priority</.label>
+                      <label htmlFor="priority">Priority</label>
                       <input type="number" id="priority" name="priority" value={playlist.priority || 0} onChange={handlePlaylistInfoChange} />
                       <small>If schedules overlap, higher priority wins.</small>
                   </div>
@@ -214,3 +211,7 @@ const PlaylistForm = ({ playlist: initialPlaylist, availableMedia, onSave, onCan
       </fieldset>
     </div>
   );
+};
+
+// Memoize the component to prevent re-renders when the parent page's state changes.
+export default memo(PlaylistForm);

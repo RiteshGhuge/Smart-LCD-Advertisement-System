@@ -110,7 +110,11 @@ const MediaManager = () => {
         {!loading && media.length === 0 && <p>No media found on the device.</p>}
         <div className="media-grid">
           {media.map((item) => (
-            <MediaCard key={item.id} media={item} onDelete={() => handleDeleteClick(item)} />
+            <MediaCard key={item.id} media={{ 
+              ...item, 
+              name: item.content, 
+              url: item.local_path ? `/api/v1/media/${item.type === 'video' ? 'videos' : 'images'}/${item.local_path.split('/').pop()}` : item.remote_url 
+            }} onDelete={() => handleDeleteClick(item)} />
           ))}
         </div>
       </div>

@@ -45,14 +45,15 @@ const ScheduleCalendar = () => {
                     for (let hour = startHour; hour < endHour; hour++) {
                         if (!grid[hour][dayIndex]) grid[hour][dayIndex] = playlist;
                     }
-                } else { // Overnight
+                } else { // Overnight (e.g., 22:00 to 06:00)
+                    // Part 1: Hours on the current day
                     for (let hour = startHour; hour < 24; hour++) {
                         if (!grid[hour][dayIndex]) grid[hour][dayIndex] = playlist;
                     }
+                    // Part 2: Hours on the next day
+                    const nextDayIndex = (dayIndex + 1) % 7;
                     for (let hour = 0; hour < endHour; hour++) {
-                        // This logic has a small bug, it would apply to the same day, not the next
-                        // A more robust solution would be needed for perfect overnight visualization
-                        if (!grid[hour][dayIndex]) grid[hour][dayIndex] = playlist;
+                        if (!grid[hour][nextDayIndex]) grid[hour][nextDayIndex] = playlist;
                     }
                 }
             }

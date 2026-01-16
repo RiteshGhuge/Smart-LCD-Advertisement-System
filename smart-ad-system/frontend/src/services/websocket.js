@@ -3,6 +3,7 @@
 const RECONNECT_INTERVAL = 5000; // 5 seconds
 let ws = null;
 let messageHandler = null;
+let heartbeatIntervalId = null; // Global to store interval ID
 
 function getWebSocketURL() {
     // Construct the WSS/WS URL based on the main HTTP API URL.
@@ -20,12 +21,18 @@ function connect() {
 
     ws.onopen = () => {
         console.log("WebSocket connection established.");
-        // Start a heartbeat to keep the connection alive
-        const heartbeat = setInterval(() => {
+        // Clear any existing heartbeat to prevent duplicates
+        if (heartbeatIntervalId) {
+            clearInterval(heartbeatIntervalId);
+        }
+        // Start a new heartbeat
+        heartbeatIntervalId = setInterval(() => {
             if (ws && ws.readyState === WebSocket.OPEN) {
                 ws.send("PING");
             } else {
-                clearInterval(heartbeat);
+                // Connection closed or not open, clear this heartbeat
+                clearInterval(heartbeatIntervalId);
+                heartbeatIntervalId = null;
             }
         }, 30000); // Send a PING every 30 seconds
     };
@@ -48,6 +55,11 @@ function connect() {
 
     ws.onclose = () => {
         console.log("WebSocket connection closed. Attempting to reconnect...");
+        // Clean up heartbeat on close
+        if (heartbeatIntervalId) {
+            clearInterval(heartbeatIntervalId);
+            heartbeatIntervalId = null;
+        }
         // Clean up and attempt to reconnect after a delay.
         ws = null;
         setTimeout(connect, RECONNECT_INTERVAL);
@@ -67,5 +79,10 @@ export function disconnectWebSocket() {
     if (ws) {
         ws.close();
         ws = null;
+    }
+    // Also clear heartbeat on explicit disconnect
+    if (heartbeatIntervalId) {
+        clearInterval(heartbeatIntervalId);
+        heartbeatIntervalId = null;
     }
 }

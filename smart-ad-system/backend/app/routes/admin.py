@@ -1,6 +1,7 @@
 from datetime import timedelta
 import os
 import logging
+from typing import List # Added List
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -92,10 +93,34 @@ async def update_playlist(
     for key, value in update_data.items():
         setattr(db_playlist, key, value)
 
-    # TODO: Add logic to update items more intelligently than just replacing them
+    # --- Start: Logic to update items more intelligently ---
+    current_media_items_map = {item.id: item for item in db_playlist.items if item.id is not None}
+    incoming_media_item_ids = {item_data.id for item_data in playlist_update.items if item_data.id is not None}
+
+    # Identify items to add or update
+    for item_data in playlist_update.items:
+        if item_data.id in current_media_items_map:
+            # Item exists, update its attributes
+            db_item = current_media_items_map[item_data.id]
+            update_item_data = item_data.dict(exclude_unset=True)
+            for key, value in update_item_data.items():
+                setattr(db_item, key, value)
+        else:
+            # New item, add to the playlist
+            db_item = models.MediaItem(**item_data.dict(exclude={'id'}), playlist_id=db_playlist.id)
+            db.add(db_item)
+            
+    # Remove items not present in the incoming list
+    items_to_remove = [
+        item for item in db_playlist.items 
+        if item.id not in incoming_media_item_ids and item.id is not None
+    ]
+    for item in items_to_remove:
+        await db.delete(item)
     
     await db.commit()
     await db.refresh(db_playlist)
+    # --- End: Logic to update items more intelligently ---
 
     await manager.broadcast({"type": "REFRESH_PLAYLIST"})
 
@@ -205,6 +230,15 @@ async def upload_media_file(
     await db.refresh(db_media_item)
     
     return db_media_item
+
+@router.get("/admin/media", response_model=List[schemas.MediaItem])
+async def get_all_media_items(
+    db: AsyncSession = Depends(get_db),
+    current_user: models.AdminUser = Depends(security.get_current_admin_user)
+):
+    """Retrieves all media items from the database."""
+    result = await db.execute(select(models.MediaItem))
+    return result.scalars().all()
 
 @router.delete("/admin/media/{media_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_media_file(

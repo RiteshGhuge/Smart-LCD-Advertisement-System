@@ -110,18 +110,75 @@ export const login = async (username, password) => {
     return response.json();
 };
 
-export const getMyInfo = () => apiCall('/api/v1/admin/me');
+export const getDashboardStats = () => {
+    if (MOCK_API_CALLS) {
+        console.warn("[API SIMULATION] Fetching dashboard stats with mock data.");
+        return Promise.resolve({
+            totalMedia: 15,
+            activePlaylist: 'Default Marketing Campaign',
+            deviceStatus: 'Online',
+        });
+    }
+    // Backend endpoint for dashboard stats is missing.
+    throw new Error("Backend endpoint for dashboard stats is not implemented.");
+};
+
+export const getDeviceStatus = () => {
+    if (MOCK_API_CALLS) {
+        console.warn("[API SIMULATION] Fetching device status with mock data.");
+        return Promise.resolve({
+            deviceState: 'Online',
+            lastSeen: new Date().toISOString(),
+            nowPlaying: { content: 'Intro Video', type: 'video' },
+            ipAddress: '192.168.1.100',
+            uptime: '2 days, 5 hours',
+        });
+    }
+    // Backend endpoint for device status is missing.
+    throw new Error("Backend endpoint for device status is not implemented.");
+};
+
+export const getPlaybackLogs = () => {
+    if (MOCK_API_CALLS) {
+        console.warn("[API SIMULATION] Fetching playback logs with mock data.");
+        return Promise.resolve([
+            { id: 1, media: { id: 101, content: 'Promo Video A', type: 'video' }, playedAt: new Date().toISOString() },
+            { id: 2, media: { id: 102, content: 'Brand Logo', type: 'image' }, playedAt: new Date(Date.now() - 3600000).toISOString() }, // 1 hour ago
+            { id: 3, media: { id: 103, content: 'Text Ad: Sale!', type: 'text' }, playedAt: new Date(Date.now() - 7200000).toISOString() }, // 2 hours ago
+        ]);
+    }
+    // Backend endpoint for playback logs is missing.
+    throw new Error("Backend endpoint for playback logs is not implemented.");
+};
+
+export const getMyInfo = () => {
+    if (MOCK_API_CALLS) {
+        console.warn("[API SIMULATION] Fetching user info with mock data.");
+        return Promise.resolve({
+            username: 'mock-admin',
+            email: 'mock@example.com',
+        });
+    }
+    throw new Error("Backend endpoint for user info is not implemented.");
+};
 
 // --- Playlist Management (Protected) ---
 export const savePlaylist = (playlistData) => {
     const method = playlistData.id ? 'PUT' : 'POST';
     const endpoint = playlistData.id ? `/api/v1/admin/playlists/${playlistData.id}` : '/api/v1/admin/playlists';
-    // [AUDIT] Fix: Use the determined `method` instead of hardcoding 'POST'.
     return apiCall(endpoint, { method: method, body: JSON.stringify(playlistData) });
 };
+
+export const deletePlaylist = (id) => {
+    if (MOCK_API_CALLS) {
+        console.warn(`[API SIMULATION] Deleting playlist with ID ${id}.`);
+        return Promise.resolve(null); // No content on successful delete
+    }
+    return apiCall(`/api/v1/admin/playlists/${id}`, { method: 'DELETE' });
+};
 // --- Unchanged functions below ---
-export const getPlaylists = () => apiCall('/api/v1/playlists');
-export const getMedia = () => apiCall('/api/v1/media');
+export const getPlaylists = () => apiCall('/api/v1/admin/playlists');
+export const getMedia = () => apiCall('/api/v1/admin/media');
 // --- Media Management (Protected) ---
 export const uploadMedia = (file) => {
   const formData = new FormData();
@@ -135,8 +192,4 @@ export const deleteMedia = (id) => apiCall(`/api/v1/admin/media/${id}`, { method
 export const forceRefreshDisplays = () => apiCall('/api/v1/admin/actions/refresh', { method: 'POST' });
 
 // --- MOCK DATA (for development when API_BASE_URL is not set) ---
-const handleMockData = (endpoint, options) => {
-    console.log(`[MOCK] Handling ${options.method || 'GET'} ${endpoint}`);
-    // Return mock data based on endpoint
-    return { success: true, message: 'Mock data response' };
-};
+// No longer needed as mock data is handled within each API function.

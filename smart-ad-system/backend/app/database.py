@@ -7,8 +7,7 @@ from app.config import settings
 
 # Create an asynchronous engine to connect to the PostgreSQL database.
 # The URL is pulled from the application settings.
-# `echo=False` prevents SQL queries from being logged to the console in production.
-engine = create_async_engine(settings.DATABASE_URL, echo=False)
+engine = create_async_engine(settings.DATABASE_URL, echo=settings.DB_ECHO)
 
 # Create a session maker class that will be used to create new sessions.
 # - `expire_on_commit=False`: Prevents objects from being expired after a commit,
@@ -64,10 +63,7 @@ async def init_db():
     This function connects to the database and uses the metadata from the `Base`
     class to issue `CREATE TABLE` statements for any tables that do not yet exist.
     """
-    # First, verify the connection is alive.
-    await check_db_connection()
-    
+    # `Base.metadata.create_all` is what creates the tables.
+    # It's idempotent, meaning it won't try to recreate tables that already exist.
     async with engine.begin() as conn:
-        # `Base.metadata.create_all` is what creates the tables.
-        # It's idempotent, meaning it won't try to recreate tables that already exist.
         await conn.run_sync(Base.metadata.create_all)

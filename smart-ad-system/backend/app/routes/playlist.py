@@ -3,8 +3,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy import and_, or_
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import os
+from pathlib import Path
 
 from app import models, schemas
 from app.database import get_db
@@ -16,7 +17,7 @@ async def get_scheduled_playlist(db: AsyncSession):
     """
     Finds the highest-priority, enabled playlist that matches the current time and day.
     """
-    now = datetime.now()
+    now = datetime.now(timezone.utc)
     current_time = now.time()
     current_weekday = now.weekday() # Monday is 0 and Sunday is 6
 
@@ -107,11 +108,10 @@ async def get_active_playlist(db: AsyncSession = Depends(get_db)):
     for item in sorted_items:
         src_url = None
         if item.local_path:
-            # Normalize path separators for URL construction
-            media_file_path = item.local_path.replace('\\\\', '/')
-            media_type = os.path.basename(os.path.dirname(media_file_path))
-            file_name = os.path.basename(media_file_path)
-            src_url = f"{settings.BACKEND_URL}/api/v1/media/{media_type}/{file_name}"
+            path_obj = Path(item.local_path)
+            media_type_folder = path_obj.parent.name  # e.g., "videos" or "images"
+            file_name = path_obj.name  # e.g., "my_video.mp4"
+            src_url = f"{settings.BACKEND_URL}/api/v1/media/{media_type_folder}/{file_name}"
 
         response_items.append(
             schemas.ActivePlaylistItem(

@@ -1,17 +1,12 @@
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Depends, Query
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 import logging
 
 from app.websocket.connection_manager import manager
-from app.auth.security import get_current_admin_user
 from app.database import get_db
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
-
-async def get_token_from_query(token: str = Query(...)):
-    """Dependency to extract token from query parameters for WebSocket auth."""
-    return token
 
 @router.websocket("/display")
 async def websocket_endpoint(

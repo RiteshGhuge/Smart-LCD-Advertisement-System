@@ -117,7 +117,7 @@ mkdir -p "$MEDIA_ROOT_DIR/images"
 mkdir -p "$LOG_DIR"
 
 log_info "Configuring backend environment..."
-cp "$PROJECT_ROOT_DIR/.env.example" "$BACKEND_DIR/.env"
+cp "$BACKEND_DIR/.env.example" "$BACKEND_DIR/.env"
 
 # Generate a strong JWT secret key
 JWT_SECRET=$(openssl rand -hex 32)
@@ -184,8 +184,8 @@ deactivate
 log_info "Admin user '$ADMIN_USER' created."
 
 log_info "Configuring frontend and admin dashboard environment variables..."
-cp "$PROJECT_ROOT_DIR/.env.example" "$FRONTEND_DIR/.env"
-cp "$PROJECT_ROOT_DIR/.env.example" "$ADMIN_DASHBOARD_DIR/.env"
+cp "$FRONTEND_DIR/.env.example" "$FRONTEND_DIR/.env"
+cp "$ADMIN_DASHBOARD_DIR/.env.example" "$ADMIN_DASHBOARD_DIR/.env"
 
 sed -i "s|VITE_API_BASE_URL=\".*\"|VITE_API_BASE_URL=\"http://${PI_IP}:8000/api/v1\"|" "$FRONTEND_DIR/.env"
 sed -i "s|VITE_API_BASE_URL=\".*\"|VITE_API_BASE_URL=\"http://${PI_IP}:8000/api/v1\"|" "$ADMIN_DASHBOARD_DIR/.env"
@@ -222,7 +222,7 @@ sudo bash -c "cat > /etc/default/smart-ad-system <<EOF
 DATABASE_URL=\"${DB_URL}\" 
 JWT_SECRET_KEY=\"${JWT_SECRET}\" 
 BACKEND_URL=\"http://${PI_IP}:8000\"
-CLIENT_ORIGINS=\"http://localhost:3001,http://${PI_IP}:3001,http://${PI_IP}:8000\" # Example, adjust as needed
+CLIENT_ORIGINS=\"http://${PI_IP}:3001,http://${PI_IP}:3000\"
 VITE_API_BASE_URL=\"http://${PI_IP}:8000/api/v1\"
 MAX_UPLOAD_SIZE_MB=100
 DOWNLOADER_TIMEOUT_SECONDS=60

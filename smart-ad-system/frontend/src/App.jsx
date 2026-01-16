@@ -57,7 +57,7 @@ function App() {
 
     return () => {
       clearInterval(pollInterval);
-      // Optional: disconnectWebSocket();
+      disconnectWebSocket();
     };
   }, [fetchPlaylist]);
   

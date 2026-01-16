@@ -3,6 +3,7 @@ fastapi
 uvicorn            # ASGI server for running FastAPI
 httptools          # High-performance HTTP parsing for Uvicorn
 watchfiles         # For uvicorn's --reload functionality
+python-multipart   # Required for form data handling in FastAPI
 
 # --- Database ---
 sqlalchemy          # Core ORM

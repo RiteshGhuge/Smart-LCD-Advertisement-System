@@ -17,12 +17,22 @@
 -- END;
 -- $$ LANGUAGE plpgsql;
 
+-- --- Admin Users Table ---
+-- Stores administrator user accounts for the dashboard.
+CREATE TABLE IF NOT EXISTS admin_users (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_admin_users_username ON admin_users(username);
+
 -- --- Playlists Table ---
 -- Stores a collection of media items with scheduling rules.
 CREATE TABLE IF NOT EXISTS playlists (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
-    is_active BOOLEAN NOT NULL DEFAULT false, -- Kept for simple override, but scheduling is preferred
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     -- Scheduling Fields
@@ -35,7 +45,6 @@ CREATE TABLE IF NOT EXISTS playlists (
 );
 
 CREATE INDEX IF NOT EXISTS idx_playlist_name ON playlists(name);
-CREATE INDEX IF NOT EXISTS idx_playlist_is_active ON playlists(is_active);
 CREATE INDEX IF NOT EXISTS idx_playlists_scheduling ON playlists(is_enabled, is_default DESC, priority DESC);
 
 
