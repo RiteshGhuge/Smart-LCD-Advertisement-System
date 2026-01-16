@@ -1,0 +1,67 @@
+# /etc/systemd/system/smart-ad-backend.service
+#
+# ==============================================================================
+# Systemd Service Unit for the Smart Ad Backend
+# ==============================================================================
+# This file defines a systemd service that will automatically start the
+# FastAPI backend server when the Raspberry Pi boots up.
+#
+# --- Installation ---
+# 1. Copy this file to `/etc/systemd/system/smart-ad-backend.service` on your Pi.
+#    sudo cp backend.service /etc/systemd/system/smart-ad-backend.service
+#
+# 2. Reload the systemd daemon to recognize the new service:
+#    sudo systemctl daemon-reload
+#
+# 3. Enable the service to start on boot:
+#    sudo systemctl enable smart-ad-backend.service
+#
+# --- Usage ---
+# - Start the service manually:
+#   sudo systemctl start smart-ad-backend.service
+# - Stop the service manually:
+#   sudo systemctl stop smart-ad-backend.service
+# - Check the status of the service:
+#   sudo systemctl status smart-ad-backend.service
+# - View the logs for the service:
+#   sudo journalctl -u smart-ad-backend.service -f
+# ==============================================================================
+
+[Unit]
+Description=Smart Ad System Backend (FastAPI)
+# This service will only start after the network and PostgreSQL database are ready.
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+# The user that will run the service.
+# It's good practice to create a dedicated user for your application
+# instead of running it as root.
+User=pi
+
+# The group that will run the service.
+Group=pi
+
+# The working directory for the service.
+# Replace '/home/pi/smart-ad-system/backend' with the actual path to your project.
+WorkingDirectory=/home/pi/smart-ad-system/backend
+
+# Environment file for secrets and configurations (e.g., DATABASE_URL, JWT_SECRET_KEY).
+# This file should contain lines like 'VARIABLE=value'.
+EnvironmentFile=/etc/default/smart-ad-backend
+
+# The command to start the service.
+# We are NOT using `--reload` here because this is for production.
+# [AUDIT] For robustness, if using a virtual environment, replace '/usr/bin/python3'
+# with the absolute path to your virtual environment's python interpreter
+# (e.g., '/home/pi/smart-ad-system/backend/venv/bin/python').
+ExecStart=/usr/bin/python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+# Restart policy: Always restart the service if it fails.
+Restart=always
+RestartSec=5s
+
+[Install]
+# This specifies that the service should be started when the system reaches
+# the "multi-user" runlevel (standard graphical or command-line boot).
+WantedBy=multi-user.target

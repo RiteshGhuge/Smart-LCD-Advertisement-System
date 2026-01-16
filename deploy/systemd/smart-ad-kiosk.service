@@ -1,0 +1,55 @@
+# /etc/systemd/system/smart-ad-kiosk.service
+#
+# ==============================================================================
+# Systemd Service Unit for the Smart Ad Kiosk (Chromium)
+# ==============================================================================
+# This file defines a systemd service that will automatically start the
+# Chromium browser in kiosk mode when the Raspberry Pi boots up.
+# This ensures robust auto-start and recovery after power failures.
+#
+# --- Managed by install.sh script ---
+# This service file is automatically generated/managed by the install.sh script.
+# ==============================================================================
+
+[Unit]
+Description=Smart Ad System Chromium Kiosk
+# Ensure this starts AFTER the backend and graphical target are ready.
+# graphical.target implies the X server is running.
+After=graphical.target smart-ad-backend.service
+Wants=smart-ad-backend.service
+
+[Service]
+# The user that will run the service. This user must be logged into the graphical session.
+# Usually 'pi' on a Raspberry Pi. The install.sh script will ensure this is 'pi'.
+User=pi
+Group=pi
+
+# IMPORTANT: The DISPLAY environment variable MUST be set for GUI applications
+# launched by systemd. The install.sh script will try to set this dynamically,
+# but it might need manual adjustment depending on your desktop environment.
+# Environment="DISPLAY=:0"
+
+# The working directory where the kiosk script resides.
+# The install.sh script sets this to the project's deploy directory.
+WorkingDirectory=/home/pi/smart-ad-system/deploy
+
+# The command to start the kiosk script.
+# The install.sh script will ensure 'kiosk-launch.sh' is executable.
+ExecStart=/home/pi/smart-ad-system/deploy/kiosk-launch.sh
+
+# Environment variables for the kiosk script.
+# KIOSK_URL will be set by the install.sh script.
+Environment="KIOSK_URL=http://localhost:80"
+
+# Restart policy: Always restart the service if it fails or crashes.
+Restart=always
+RestartSec=10s # Longer restart time to allow X server to fully stabilize
+
+# Ensure stdout/stderr go to journalctl for logging
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+# This specifies that the service should be started when the graphical
+# multi-user target is reached.
+WantedBy=graphical.target

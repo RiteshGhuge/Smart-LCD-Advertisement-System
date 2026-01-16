@@ -1,0 +1,69 @@
+# /etc/systemd/system/smart-ad-kiosk.service
+#
+# ==============================================================================
+# Systemd Service Unit for the Smart Ad Kiosk (Chromium)
+# ==============================================================================
+# This file defines a systemd service that will automatically start the
+# Chromium browser in kiosk mode when the Raspberry Pi boots up.
+# This ensures robust auto-start and recovery after power failures.
+#
+# --- Installation ---
+# 1. Copy this file to `/etc/systemd/system/smart-ad-kiosk.service` on your Pi.
+#    sudo cp smart-ad-kiosk.service /etc/systemd/system/smart-ad-kiosk.service
+#
+# 2. Reload the systemd daemon to recognize the new service:
+#    sudo systemctl daemon-reload
+#
+# 3. Enable the service to start on boot:
+#    sudo systemctl enable smart-ad-kiosk.service
+#
+# --- Usage ---
+# - Start the service manually:
+#   sudo systemctl start smart-ad-kiosk.service
+# - Stop the service manually:
+#   sudo systemctl stop smart-ad-kiosk.service
+# - Check the status of the service:
+#   sudo systemctl status smart-ad-kiosk.service
+# - View the logs for the service:
+#   sudo journalctl -u smart-ad-kiosk.service -f
+# ==============================================================================
+
+[Unit]
+Description=Smart Ad System Chromium Kiosk
+# Ensure this starts AFTER the backend and graphical target are ready.
+# graphical.target implies the X server is running.
+After=graphical.target smart-ad-backend.service
+Wants=smart-ad-backend.service
+
+[Service]
+# The user that will run the service. This user must be logged into the graphical session.
+# Usually 'pi' on a Raspberry Pi.
+User=pi
+Group=pi
+
+# IMPORTANT: You might need to set the DISPLAY environment variable
+# if the service does not find the X server.
+# Example: Environment="DISPLAY=:0"
+# This often depends on your specific desktop environment setup.
+
+# The working directory where the kiosk script resides.
+# Replace '/home/pi/smart-ad-system/deploy' with the actual path.
+WorkingDirectory=/home/pi/smart-ad-system/deploy
+
+# The command to start the kiosk script.
+# [AUDIT] It is crucial that the 'chromium-kiosk.sh' script is executable:
+# chmod +x /home/pi/smart-ad-system/deploy/chromium-kiosk.sh
+ExecStart=/home/pi/smart-ad-system/deploy/chromium-kiosk.sh
+
+# Restart policy: Always restart the service if it fails or crashes.
+Restart=always
+RestartSec=10s # Longer restart time to allow X server to fully stabilize
+
+# Ensure stdout/stderr go to journalctl
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+# This specifies that the service should be started when the graphical
+# multi-user target is reached.
+WantedBy=graphical.target

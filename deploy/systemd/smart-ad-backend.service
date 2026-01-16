@@ -1,0 +1,50 @@
+# /etc/systemd/system/smart-ad-backend.service
+#
+# ==============================================================================
+# Systemd Service Unit for the Smart Ad Backend
+# ==============================================================================
+# This file defines a systemd service that will automatically start the
+# FastAPI backend server when the Raspberry Pi boots up.
+#
+# --- Managed by install.sh script ---
+# This service file is automatically generated/managed by the install.sh script.
+# ==============================================================================
+
+[Unit]
+Description=Smart Ad System Backend (FastAPI)
+# This service will only start after the network and PostgreSQL database are ready.
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+# The user that will run the service.
+# It's good practice to create a dedicated user for your application
+# instead of running it as root. The install.sh script will ensure this is 'pi'.
+User=pi
+Group=pi
+
+# The working directory for the service.
+# The install.sh script sets this to the project's backend directory.
+WorkingDirectory=/home/pi/smart-ad-system/backend
+
+# Environment file (for secrets and configurations).
+# This file is created and managed by the install.sh script.
+EnvironmentFile=/etc/default/smart-ad-system
+
+# The command to start the service.
+# The install.sh script will ensure the virtual environment is sourced.
+# It uses the absolute path to the virtual environment's python.
+ExecStart=/home/pi/smart-ad-system/backend/venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+# Restart policy: Always restart the service if it fails.
+Restart=always
+RestartSec=5s
+
+# Ensure stdout/stderr go to journalctl for logging
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+# This specifies that the service should be started when the system reaches
+# the "multi-user" runlevel (standard graphical or command-line boot).
+WantedBy=multi-user.target

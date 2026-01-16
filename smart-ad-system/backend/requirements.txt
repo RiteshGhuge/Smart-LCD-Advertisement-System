@@ -1,0 +1,27 @@
+# --- Core FastAPI Framework ---
+fastapi
+uvicorn            # ASGI server for running FastAPI
+httptools          # High-performance HTTP parsing for Uvicorn
+watchfiles         # For uvicorn's --reload functionality
+
+# --- Database ---
+sqlalchemy          # Core ORM
+psycopg2-binary     # PostgreSQL driver (sync, often needed for setup)
+asyncpg             # High-performance asyncio driver for PostgreSQL
+alembic             # For database migrations (good practice)
+
+# --- HTTP Client ---
+httpx               # Async HTTP client for downloading media
+
+# --- Settings & Environment Variables ---
+pydantic-settings   # For loading settings from .env files
+python-dotenv       # For loading .env files
+
+# --- WebSockets ---
+websockets
+
+# --- Security & Authentication ---
+passlib
+bcrypt
+python-jose
+cryptography

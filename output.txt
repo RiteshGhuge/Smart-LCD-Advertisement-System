@@ -1,0 +1,5 @@
+The file responsible for playing (displaying) images is:
+
+`smart-ad-system/frontend/src/components/Player.jsx`
+
+Inside this component, the `renderContent` function uses a `switch` statement. When `item.type` is `'image'`, it returns an `<img>` tag with the `src` prop, effectively playing the image.

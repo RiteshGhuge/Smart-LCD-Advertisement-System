@@ -1,0 +1,48 @@
+# smart-ad-system/
+# ├── backend/
+# │   ├── app/
+# │   │   ├── main.py
+# │   │   ├── config.py
+# │   │   ├── database.py
+# │   │   ├── models.py
+# │   │   ├── schemas.py
+# │   │   ├── routes/
+# │   │   │   ├── playlist.py
+# │   │   │   ├── media.py
+# │   │   │   └── playback.py
+# │   │   ├── services/
+# │   │   │   ├── downloader.py
+# │   │   │   ├── cleanup.py
+# │   │   │   └── tracker.py
+# │   │   └── websocket/
+# │   │       └── placeholder.py
+# │   ├── media/
+# │   │   ├── videos/
+# │   │   └── images/
+# │   ├── requirements.txt
+# │   └── start_backend.sh
+# │
+# ├── frontend/
+# │   ├── public/
+# │   ├── src/
+# │   │   ├── components/
+# │   │   │   ├── Player.jsx
+# │   │   │   ├── OfflineBadge.jsx
+# │   │   │   └── Loader.jsx
+# │   │   ├── services/
+# │   │   │   └── api.js
+# │   │   ├── styles/
+# │   │   ├── App.jsx
+# │   │   └── main.jsx
+# │   ├── package.json
+# │   └── vite.config.js
+# │
+# ├── db/
+# │   └── schema.sql
+# │
+# ├── deploy/
+# │   ├── chromium-kiosk.sh
+# │   └── systemd/
+# │       └── backend.service
+# │
+# └── README.md
