@@ -9,6 +9,7 @@ from app.config import settings
 from app.database import init_db
 from app.routes import playlist, media, playback, admin
 from app.services.downloader import check_and_download_media
+from app.services.cleanup import cleanup_old_media
 from app.websocket import router as websocket_router
 
 # --- Logging Configuration ---
@@ -17,6 +18,7 @@ logging.basicConfig(
     format="%(asctime)s - %(levelname)s - %(message)s",
 )
 logger = logging.getLogger(__name__)
+
 
 async def periodic_media_download_task():
     """
@@ -30,6 +32,22 @@ async def periodic_media_download_task():
             logger.error(f"Error in periodic media download task: {e}", exc_info=True)
         
         await asyncio.sleep(settings.MEDIA_CHECK_INTERVAL)
+
+async def periodic_cleanup_task():
+    """
+    A background task that periodically cleans up orphaned media files.
+    """
+    logger.info("Starting periodic media cleanup task.")
+    # Wait a bit on startup before the first cleanup
+    await asyncio.sleep(600)
+    while True:
+        try:
+            await cleanup_old_media()
+        except Exception as e:
+            logger.error(f"Error in periodic cleanup task: {e}", exc_info=True)
+        
+        # Sleep for 24 hours
+        await asyncio.sleep(86400)
 
 # --- Lifespan Events ---
 @asynccontextmanager
@@ -67,8 +85,9 @@ async def lifespan(app: FastAPI):
         # For this audit, we will raise the final exception to halt startup.
         raise ConnectionError("Database connection failed after multiple retries.")
 
-    # Start the background task for downloading media.
+    # Start background tasks
     asyncio.create_task(periodic_media_download_task())
+    asyncio.create_task(periodic_cleanup_task())
 
     logger.info("Application startup complete.")
     yield # Application runs here

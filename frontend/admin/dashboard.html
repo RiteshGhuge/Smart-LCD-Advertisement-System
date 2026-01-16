@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <div class="topbar">
+        <div class="logo">Smart Ad System</div>
+        <button id="logout-button">Logout</button>
+    </div>
+    <div class="sidebar">
+        <nav>
+            <ul>
+                <li><a href="#" data-page="dashboard">Dashboard</a></li>
+                <li><a href="#" data-page="media">Media Manager</a></li>
+                <li><a href="#" data-page="playlists">Playlist Manager</a></li>
+                <li><a href="#" data-page="status">Device Status</a></li>
+                <li><a href="#" data-page="logs">Logs</a></li>
+                <li><a href="#" data-page="schedule">Schedule</a></li>
+            </ul>
+        </nav>
+    </div>
+    <main id="main-content" class="main-content">
+        <!-- Content will be loaded here dynamically -->
+    </main>
+    <script src="../config.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>

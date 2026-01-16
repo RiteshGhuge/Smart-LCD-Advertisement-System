@@ -73,7 +73,7 @@ async def create_playlist(
     await db.refresh(db_playlist)
     
     # After saving, notify all connected displays to refresh their content
-    await manager.broadcast({"type": "REFRESH_PLAYLIST"})
+    await manager.broadcast({"type": "playlist_update"})
     
     return db_playlist
 
@@ -122,7 +122,7 @@ async def update_playlist(
     await db.refresh(db_playlist)
     # --- End: Logic to update items more intelligently ---
 
-    await manager.broadcast({"type": "REFRESH_PLAYLIST"})
+    await manager.broadcast({"type": "playlist_update"})
 
     return db_playlist
 
@@ -152,7 +152,7 @@ async def delete_playlist(
     await db.delete(playlist_to_delete)
     await db.commit()
     
-    await manager.broadcast({"type": "REFRESH_PLAYLIST"})
+    await manager.broadcast({"type": "playlist_update"})
     return
 
 # ===================================================================
@@ -163,8 +163,8 @@ async def delete_playlist(
 async def trigger_refresh_displays(
     current_user: models.AdminUser = Depends(security.get_current_admin_user)
 ):
-    """Triggers a `REFRESH_PLAYLIST` event to all connected display clients."""
-    await manager.broadcast({"type": "REFRESH_PLAYLIST"})
+    """Triggers a `playlist_update` event to all connected display clients."""
+    await manager.broadcast({"type": "playlist_update"})
     return {"message": "Refresh signal sent to all displays."}
 
 # ===================================================================

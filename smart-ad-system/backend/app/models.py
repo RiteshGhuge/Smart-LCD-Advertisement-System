@@ -55,6 +55,10 @@ class Playlist(Base):
 
     items = relationship("MediaItem", back_populates="playlist", cascade="all, delete-orphan")
 
+    __table_args__ = (
+        Index("idx_playlists_scheduling", "is_enabled", "is_default", "priority"),
+    )
+
 class MediaItem(Base):
     """
     ORM Model for a single Media Item in a Playlist.

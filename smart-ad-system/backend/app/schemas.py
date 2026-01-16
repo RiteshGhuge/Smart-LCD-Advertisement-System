@@ -120,9 +120,9 @@ class ActivePlaylistItem(BaseModel):
     """
     id: int
     type: str
-    # The `src` will be the URL the frontend uses to fetch the media.
+    # The `url` will be the URL the frontend uses to fetch the media.
     # It points to our own backend's `/media/...` endpoint.
-    src: Optional[str] = None
+    url: Optional[str] = None
     content: Optional[str] = None
     duration: Optional[float] = None
     

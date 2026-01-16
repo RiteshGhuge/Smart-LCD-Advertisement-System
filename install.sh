@@ -30,8 +30,7 @@ set -e # Exit immediately if a command exits with a non-zero status.
 # --- Global Variables ---
 PROJECT_ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 BACKEND_DIR="$PROJECT_ROOT_DIR/smart-ad-system/backend"
-FRONTEND_DIR="$PROJECT_ROOT_DIR/smart-ad-system/frontend"
-ADMIN_DASHBOARD_DIR="$PROJECT_ROOT_DIR/admin-dashboard"
+FRONTEND_DIR="$PROJECT_ROOT_DIR/frontend"
 DEPLOY_DIR="$PROJECT_ROOT_DIR/deploy"
 SYSTEMD_DIR="$DEPLOY_DIR/systemd"
 MEDIA_ROOT_DIR="$BACKEND_DIR/media"
@@ -92,8 +91,6 @@ sudo apt update && sudo apt upgrade -y
 log_info "Installing core system dependencies..."
 install_package "python3"
 install_package "python3-venv"
-install_package "nodejs"
-install_package "npm"
 install_package "postgresql"
 install_package "chromium-browser" # Use chromium-browser for Raspberry Pi OS
 install_package "ffmpeg"
@@ -102,14 +99,7 @@ install_package "wget" # For kiosk-launch.sh check
 install_package "nginx" # Install Nginx to serve frontend
 install_package "expect" # For automating admin user creation
 
-# Install Node.js 18 if not already installed or older.
-if ! command -v node &>/dev/null || [[ "$(node -v | cut -d'v' -f2 | cut -d'.' -f1)" -lt 18 ]]; then
-    log_info "Installing/Upgrading Node.js 18 (or newer)..."
-    curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
-    sudo apt install -y nodejs
-else
-    log_info "Node.js 18+ is already installed."
-fi
+
 
 log_info "Creating project directories..."
 mkdir -p "$MEDIA_ROOT_DIR/videos"
@@ -183,35 +173,32 @@ expect -c "
 deactivate
 log_info "Admin user '$ADMIN_USER' created."
 
-log_info "Configuring frontend and admin dashboard environment variables..."
-cp "$FRONTEND_DIR/.env.example" "$FRONTEND_DIR/.env"
-cp "$ADMIN_DASHBOARD_DIR/.env.example" "$ADMIN_DASHBOARD_DIR/.env"
 
-sed -i "s|VITE_API_BASE_URL=\".*\"|VITE_API_BASE_URL=\"http://${PI_IP}:8000/api/v1\"|" "$FRONTEND_DIR/.env"
-sed -i "s|VITE_API_BASE_URL=\".*\"|VITE_API_BASE_URL=\"http://${PI_IP}:8000/api/v1\"|" "$ADMIN_DASHBOARD_DIR/.env"
-
-log_info "Installing frontend (display) dependencies and building..."
-cd "$FRONTEND_DIR"
-npm install
-npm audit fix --force # Apply security fixes
-npm run build
-
-log_info "Installing admin dashboard dependencies and building..."
-cd "$ADMIN_DASHBOARD_DIR"
-npm install
-npm audit fix --force # Apply security fixes
-npm run build
 
 log_info "Configuring Nginx to serve frontend..."
+# Generate self-signed SSL certificate for HTTPS
+if [ ! -f /etc/ssl/certs/nginx-selfsigned.crt ]; then
+    log_info "Generating self-signed SSL certificate for HTTPS..."
+    sudo mkdir -p /etc/ssl/private
+    sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+        -keyout /etc/ssl/private/nginx-selfsigned.key \
+        -out /etc/ssl/certs/nginx-selfsigned.crt \
+        -subj "/C=US/ST=State/L=City/O=Organization/CN=localhost"
+    log_warn "Using a self-signed certificate. Your browser will show a warning, which is normal for this setup."
+else
+    log_info "Self-signed SSL certificate already exists. Skipping generation."
+fi
+
 # Copy Nginx config, update root path dynamically
-sudo cp "$DEPLOY_DIR/nginx.conf" /etc/nginx/sites-available/smart-ad-frontend
-sudo sed -i "s|root /home/pi/smart-ad-system/frontend/dist;|root ${FRONTEND_DIR}/dist;|" /etc/nginx/sites-available/smart-ad-frontend
-sudo ln -sf /etc/nginx/sites-available/smart-ad-frontend /etc/nginx/sites-enabled/smart-ad-frontend
+sudo cp "$DEPLOY_DIR/nginx.conf" /etc/nginx/sites-available/smart-ad-system
+sudo sed -i "s|root /home/pi/smart-ad-system/frontend/display;|root ${PROJECT_ROOT_DIR}/frontend/display;|" /etc/nginx/sites-available/smart-ad-system
+sudo sed -i "s|root /home/pi/smart-ad-system/frontend;|root ${PROJECT_ROOT_DIR}/frontend;|" /etc/nginx/sites-available/smart-ad-system
+sudo ln -sf /etc/nginx/sites-available/smart-ad-system /etc/nginx/sites-enabled/
 sudo rm -f /etc/nginx/sites-enabled/default # Remove default Nginx config
 sudo nginx -t # Test Nginx configuration
 sudo systemctl reload nginx
 sudo systemctl enable nginx
-log_info "Nginx configured and enabled to serve frontend from $FRONTEND_DIR/dist on port 80."
+log_info "Nginx configured and enabled to serve frontend over HTTPS on port 443."
 
 log_info "Deploying systemd services..."
 
@@ -222,8 +209,7 @@ sudo bash -c "cat > /etc/default/smart-ad-system <<EOF
 DATABASE_URL=\"${DB_URL}\" 
 JWT_SECRET_KEY=\"${JWT_SECRET}\" 
 BACKEND_URL=\"http://${PI_IP}:8000\"
-CLIENT_ORIGINS=\"http://${PI_IP}:3001,http://${PI_IP}:3000\"
-VITE_API_BASE_URL=\"http://${PI_IP}:8000/api/v1\"
+CLIENT_ORIGINS=\"http://${PI_IP}\"
 MAX_UPLOAD_SIZE_MB=100
 DOWNLOADER_TIMEOUT_SECONDS=60
 MEDIA_CHECK_INTERVAL=3600
@@ -258,6 +244,6 @@ log_info "smart-ad-kiosk.service enabled."
 
 log_success "Installation complete! Please reboot your Raspberry Pi for services to start."
 log_success "After reboot, the backend, database, and kiosk should start automatically."
-log_success "You can access the admin dashboard from http://${PI_IP}:3001 (or your configured URL)."
+log_success "You can access the admin dashboard from http://${PI_IP}/admin"
 log_success "Admin user: $ADMIN_USER"
 log_success "Admin password: (the one you set)"

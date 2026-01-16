@@ -106,16 +106,16 @@ async def get_active_playlist(db: AsyncSession = Depends(get_db)):
     # Transform the DB model into the API response model
     response_items = []
     for item in sorted_items:
-        src_url = None
+        item_url = None
         if item.local_path:
             path_obj = Path(item.local_path)
             media_type_folder = path_obj.parent.name  # e.g., "videos" or "images"
             file_name = path_obj.name  # e.g., "my_video.mp4"
-            src_url = f"{settings.BACKEND_URL}/api/v1/media/{media_type_folder}/{file_name}"
+            item_url = f"{settings.BACKEND_URL}/api/v1/media/{media_type_folder}/{file_name}"
 
         response_items.append(
             schemas.ActivePlaylistItem(
-                id=item.id, type=item.type, src=src_url, 
+                id=item.id, type=item.type, url=item_url,
                 content=item.content, duration=item.duration
             )
         )

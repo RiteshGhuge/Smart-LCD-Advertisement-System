@@ -66,10 +66,10 @@ pkill -o chromium-browser || true # Use '|| true' to prevent script from failing
 #
 # The final argument is the URL to open.
 
-# Use nohup and & to detach Chromium from the script's process,
-# allowing the systemd service to report success even if Chromium itself
-# runs for a long time.
-nohup chromium-browser \
+# The script will now execute chromium-browser in the foreground.
+# systemd will track this process directly. When the browser exits,
+# systemd will restart it based on the Restart=always policy.
+exec chromium-browser \
   --noerrdialogs \
   --disable-infobars \
   --kiosk \
@@ -80,6 +80,4 @@ nohup chromium-browser \
   --touch-events=enabled \
   --disable-features=TranslateUI,MediaRouter,Notifications \
   --enable-features=WebUIDarkMode,ForceDark,HardwareMediaKeyHandling \
-  "$URL" > /dev/null 2>&1 &
-
-echo "Chromium launched. PID: $!"
+  "$URL"
